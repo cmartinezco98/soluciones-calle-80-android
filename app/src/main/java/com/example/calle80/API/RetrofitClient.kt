@@ -7,7 +7,7 @@ import retrofit2.converter.gson.GsonConverterFactory
 
 object RetrofitClient {
 
-    private const val BASE_URL = "http://10.1.255.178:80/api-cashier/"
+    private const val BASE_URL ="http://10.1.255.178:80/api-cashier/"  //"http://10.1.255.178:80/api-cashier/"
 
     val api: ApiService by lazy {
 
