@@ -25,14 +25,23 @@ class ScannerManager (
 
     private val receiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
-
             if (intent?.action == ACTION_BARCODE_DATA) {
+                // Según la página 8, primero verifica la versión del Intent API
+                val version = intent.getIntExtra("version", 0)
 
-                val data = intent.getStringExtra("data") ?: ""
+                val data = if (version >= 1) {
+                    intent.getStringExtra("data") ?: ""
+                } else {
+                    // Versiones muy antiguas usaban "barcodeData" o simplemente enviaban el string
+                    intent.getStringExtra("data") ?: intent.getStringExtra("barcodeData") ?: ""
+                }
 
-                callback.onScan(data)
+                if (data.isNotEmpty()) {
+                    callback.onScan(data)
+                }
             }
         }
+
     }
 
     // Iniciar scanner
@@ -50,17 +59,24 @@ class ScannerManager (
     // Configurar scanner
     private fun claimScanner() {
 
-        val properties = Bundle()
+        val properties = Bundle().apply {
+            // Forzamos el envío por Intent y definimos la acción
+            putBoolean("DPR_DATA_INTENT", true)
+            putString("DPR_DATA_INTENT_ACTION", ACTION_BARCODE_DATA)
 
-        properties.putBoolean("DPR_DATA_INTENT", true)
-        properties.putString("DPR_DATA_INTENT_ACTION", ACTION_BARCODE_DATA)
+            // RECOMENDACIÓN: Añade esta propiedad para asegurar que no se envíe
+            // como pulsaciones de teclado simultáneamente (Key Stroke)
+            putBoolean("DPR_EDIT_TEXT_WEDGE", false)
+        }
 
-        context.sendBroadcast(
-            Intent(ACTION_CLAIM_SCANNER)
-                .putExtra(EXTRA_SCANNER, "dcs.scanner.imager")
-                .putExtra(EXTRA_PROFILE, "DEFAULT")
-                .putExtra(EXTRA_PROPERTIES, properties)
-        )
+        val intent = Intent(ACTION_CLAIM_SCANNER).apply {
+            setPackage("com.intermec.datacollectionservice")
+            putExtra(EXTRA_SCANNER, "dcs.scanner.imager")
+            // Prueba quitando el EXTRA_PROFILE o poniéndolo en null para
+            // que use las propiedades del Bundle exclusivamente.
+            putExtra(EXTRA_PROPERTIES, properties)
+        }
+        context.sendBroadcast(intent)
     }
 
     private fun releaseScanner() {

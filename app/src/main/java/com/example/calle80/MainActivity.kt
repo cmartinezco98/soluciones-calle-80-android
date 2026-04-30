@@ -2,8 +2,6 @@ package com.example.calle80
 
 
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
 import android.util.Log
 import android.view.View
 import android.widget.ProgressBar
@@ -13,7 +11,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import com.example.calle80.API.ApiService
 import com.example.calle80.API.RetrofitClient
 import com.example.calle80.scanner.ScannerCallback
 import com.example.calle80.scanner.ScannerManager
